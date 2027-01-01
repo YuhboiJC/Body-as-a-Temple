@@ -183,7 +183,7 @@ export function recentFoods(meals, limit = 12) {
   return [...map.values()].sort((a, b) => b.n * 8 + b.last - (a.n * 8 + a.last)).slice(0, limit);
 }
 
-const DIET_BLOCK = { none: '', pescatarian: 'm', vegetarian: 'mf', dairyfree: 'd', glutenfree: 'g' };
+export const DIET_BLOCK = { none: '', pescatarian: 'm', vegetarian: 'mf', dairyfree: 'd', glutenfree: 'g' };
 export const DIETS = [['none', 'No restrictions'], ['pescatarian', 'Pescatarian'], ['vegetarian', 'Vegetarian'], ['dairyfree', 'Dairy-free'], ['glutenfree', 'Gluten-free']];
 const PICKS = new Set(['Chicken breast, cooked', 'Salmon, cooked', 'Tuna, canned in water', 'Ground turkey, cooked', 'Ground beef 90/10, cooked', 'Greek yogurt, plain nonfat', 'Cottage cheese, low-fat',
   'Egg', 'Lentils, cooked', 'Tofu, firm', 'Tempeh', 'Plant protein', 'Whey protein', 'Cod, cooked', 'Bison, ground', 'Venison', 'Sardines', 'Black beans, cooked']);

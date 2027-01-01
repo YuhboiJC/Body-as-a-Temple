@@ -554,3 +554,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.sys-pop{animation:none}.sys-bar div,.quest-bar i,.sess-bar div,.rb-fill{transition:none}}
 .card.set-row{padding:14px 16px;border-bottom:1px solid var(--border)}
 @media(max-width:899px){.logo-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}.hdr-date{white-space:nowrap}}
+
+/* MEAL PLAN */
+.wk-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.wk-days button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:7px 0;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--muted);font-size:12px;cursor:pointer}
+.wk-days b{font-size:16px;color:var(--text)}.wk-days .now{border-color:var(--accent)}.wk-days .on{background:var(--earth);border-color:var(--earth);color:var(--linen)}.wk-days .on b{color:var(--linen)}
+.sum-grid small{display:block;font-size:11.5px;color:var(--muted)}
+.dish h3{font-size:17px;line-height:1.3;margin:2px 0 6px}.dish-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.dish ul{padding-left:18px;font-size:14px;line-height:1.6}.dish details{margin-top:8px;font-size:14px}.dish details p{margin-top:6px;color:var(--muted)}
+.dish.eaten{border-color:var(--olive)}.food.eaten .food-main b{color:var(--muted)}.food.eaten .food-add{background:var(--olive);border-color:var(--olive);color:#fff}
+.swap{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:10px 0;background:none;border:none;border-top:1px solid var(--border);text-align:left;cursor:pointer;font-size:14.5px}.swap b{font-weight:600}.swap span{font-size:12.5px;color:var(--muted);white-space:nowrap}

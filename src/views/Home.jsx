@@ -4,6 +4,7 @@ import { VERSES } from '../lib/content.js';
 import { WD_SHORT, ENCOURAGE } from '../lib/data.js';
 import { today, fmtMin, dur, planIdx, weekDates, workoutsOn, streak, greeting } from '../lib/utils.js';
 import { goalProgress } from './Progress.jsx';
+import { TodayMeals } from './WeekPlan.jsx';
 import { QuestBoard, SystemCard } from './Quests.jsx';
 
 export function Verse() {
@@ -102,6 +103,7 @@ export default function Home({ go, fs }) {
 
       <Macros meals={meals} st={st} />
       <button className="btn-primary btn-block mb12" onClick={() => go('meals')}><Icon n="plus" /> Log food</button>
+      <TodayMeals go={go} />
 
       <div className="card">
         <div className="card-head"><div className="card-title">This week</div><button className="link" onClick={() => go('progress')}>Progress →</button></div>

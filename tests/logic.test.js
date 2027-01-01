@@ -69,3 +69,49 @@ test('calorie nudge needs two weeks of weigh-ins', () => {
   s.progress = pr(7, 0); assert.equal(suggestAdjustment(s).delta, -150);
   s.progress = pr(7, -0.5); assert.equal(suggestAdjustment(s), null);
 });
+
+const { DISHES, FOOD, BUY, makePlan, dayMacros, dishOk, fitDay, groceriesFor, amount, dishById, AVOIDS, targetOf, planIndex, capOf } = await import('../src/lib/mealplan.js');
+const settings = (p) => { const t = calcTargets(p); return { ...t }; };
+const PEOPLE = [
+  { sex: 'f', goal: 'fatloss', weight: 135, heightIn: 63, age: 45, activity: 'low' }, { sex: 'f', goal: 'general', weight: 150, heightIn: 65, age: 30, activity: 'light' },
+  { sex: 'm', goal: 'fatloss', weight: 260, heightIn: 70, age: 40, activity: 'light' }, { sex: 'm', goal: 'muscle', weight: 190, heightIn: 71, age: 30, activity: 'light' }, { sex: 'm', goal: 'muscle', weight: 220, heightIn: 75, age: 22, activity: 'high' },
+];
+test('every dish uses known foods and can be shopped for', () => {
+  for (const d of DISHES) for (const [n, q, r] of d.parts) { assert.ok(FOOD[n], n); assert.ok(BUY[n], 'buy ' + n); assert.ok(q > 0 && 'pcfv'.includes(r)); assert.ok(!FOOD[n].tags.includes('x'), n); assert.match(amount(n, q), /^[\d¼½¾]/); }
+});
+test('weekly plans land on calories and protein', () => {
+  let worstC = 0, worstP = 1;
+  for (const p of PEOPLE) for (const style of ['two', 'three', 'full']) for (const variety of ['simple', 'varied']) for (let seed = 1; seed <= 6; seed++) {
+    const st = settings(p), plan = makePlan(st, { style, variety, diet: 'none', avoid: [] }, seed);
+    assert.equal(plan.days.length, 7);
+    for (const d of plan.days) { for (const e of d) for (const [n, q] of e.parts) assert.ok(q * +eval(FOOD[n].serving.match(/^[\d/]+/)[0]) <= capOf(n) + 1e-9, n);
+      const m = dayMacros(d); worstC = Math.max(worstC, Math.abs(m.cal / st.calTarget - 1)); worstP = Math.min(worstP, m.p / st.protTarget);
+      assert.equal(new Set(d.map((e) => e.dish)).size, d.length); }
+  }
+  console.log('worst calorie miss', worstC.toFixed(3), 'lowest protein', worstP.toFixed(3));
+  assert.ok(worstC <= 0.07); assert.ok(worstP >= 0.9);
+});
+test('plans respect diets and foods to leave out', () => {
+  const rows = [];
+  for (const diet of ['none', 'pescatarian', 'vegetarian', 'dairyfree', 'glutenfree']) for (const [a] of [[null], ...AVOIDS]) for (const p of PEOPLE) {
+    const st = settings(p), opts = { style: 'full', variety: 'simple', diet, avoid: a ? [a] : [] }, plan = makePlan(st, opts, 3);
+    assert.ok(plan, `${diet} ${a}`);
+    plan.days.flat().forEach((e) => assert.ok(dishOk(dishById[e.dish], opts)));
+    const ms = plan.days.map(dayMacros); rows.push([diet, a, Math.max(...ms.map((m) => Math.abs(m.cal / st.calTarget - 1))), Math.min(...ms.map((m) => m.p / st.protTarget))]);
+  }
+  console.log('diet worst calories', rows.sort((x, y) => y[2] - x[2])[0], 'diet lowest protein', rows.sort((x, y) => x[3] - y[3])[0]);
+  assert.ok(rows.every((r) => r[2] <= 0.1));
+});
+test('eaten meals and saved recipes stay put when a day is refitted', () => {
+  const st = settings(PEOPLE[3]), t = targetOf(st), plan = makePlan(st, { style: 'full', variety: 'simple', diet: 'none', avoid: [] }, 9), d = plan.days[0];
+  const r = { ...d[1], dish: undefined, qty: 1, recipe: { id: 'x', name: 'Mine', cal: 900, p: 40, c: 90, f: 40, ingredients: ['1 thing'] } };
+  const out = fitDay([d[0], r, d[2], d[3]], t, (e) => e === d[0]).entries;
+  assert.deepEqual(out[0], d[0]); assert.equal(out[1].recipe.cal, 900); assert.ok(Math.abs(dayMacros(out).cal / t.cal - 1) < 0.1);
+  assert.deepEqual(groceriesFor([out]).lines, ['1 thing']);
+});
+test('groceries add up over the week', () => {
+  const e = { slot: 'lunch', dish: 'm1', parts: [['Chicken breast, cooked', 1.5], ['White rice, cooked', 1]] };
+  const g = groceriesFor([[e], [e], [e]]).items;
+  assert.deepEqual(g, [{ name: 'Chicken breast', qty: '1½ lb', cat: 'Meat & Fish' }, { name: 'White rice, dry', qty: '1 cup', cat: 'Grains & Bread' }]);
+  assert.equal(planIndex({ start: day(8), days: Array(7).fill([]) }), -1); assert.equal(planIndex({ start: day(2), days: Array(7).fill([]) }), 2);
+});

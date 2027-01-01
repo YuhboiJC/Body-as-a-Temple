@@ -6,6 +6,7 @@ import { today, uid, dateKey, fmtDate } from '../lib/utils.js';
 import { FOODS, SLOTS, recentFoods, searchFoods, slotForTime, slotOf, suggestFoods } from '../lib/foods.js';
 import { suggestAdjustment } from '../lib/body.js';
 import { Macros } from './Home.jsx';
+import { TodayMeals } from './WeekPlan.jsx';
 
 const r1 = (n) => Math.round(n * 10) / 10;
 export const mealFrom = (f, qty = 1, slot) => ({
@@ -79,7 +80,7 @@ function Manual({ start, slot, onClose, onSave }) {
   );
 }
 
-export default function FoodLog() {
+export default function FoodLog({ go }) {
   const { S, update, toast } = useStore();
   const st = S.settings;
   const [day, setDay] = useState(today());
@@ -155,9 +156,11 @@ export default function FoodLog() {
         )}
         {!q && <div className="btn-row mt12">
           <button className="btn-ghost btn-sm" onClick={() => setModal('manual')}><Icon n="pencil" /> Add by hand</button>
-          {!meals.length && before.length > 0 && <button className="btn-ghost btn-sm" onClick={() => add(before.map(({ id, date, ts, ...m }) => ({ ...m, slot: slotOf({ ...m, ts }) })))}><Icon n="copy" /> Same as the day before</button>}
+          {!meals.length && before.length > 0 && <button className="btn-ghost btn-sm" onClick={() => add(before.map(({ id, date, ts, planKey, ...m }) => ({ ...m, slot: slotOf({ ...m, ts }) })))}><Icon n="copy" /> Same as the day before</button>}
         </div>}
       </div>
+
+      {day === today() && !q && <TodayMeals go={go} />}
 
       {ideas.length > 0 && <div className="card"><div className="card-title">To reach your protein goal</div><div className="card-sub mb8">{Math.round(st.protTarget - sum('prot'))}g to go today. Any of these would help.</div>{ideas.map((f) => <Row key={f.name} f={f} />)}</div>}
 

@@ -22,6 +22,7 @@ export const DEFAULT_STATE = () => ({
   creators: CREATORS.map((c) => ({ name: c.name, query: c.query })),
   recipes: STARTER_RECIPES.map((r) => ({ ...r, id: uid() })),
   mealPlan: {},
+  weekPlan: null,
   groceries: [],
   playlist: { embeds: [], songs: [] },
   sessions: [],
@@ -55,6 +56,7 @@ export function mergeStates(remote, local) {
     out.game[k] = { ...out.game[k] };
     Object.entries(l.game[k]).forEach(([d, v]) => { out.game[k][d] = typeof v === 'object' ? { ...v, ...(out.game[k][d] || {}) } : out.game[k][d] || v; });
   }
+  out.weekPlan = out.weekPlan || l.weekPlan;
   out.updatedAt = Date.now();
   return out;
 }

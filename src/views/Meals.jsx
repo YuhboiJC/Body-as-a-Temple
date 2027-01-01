@@ -4,17 +4,19 @@ import { PILLARS, BIBLE_FOODS } from '../lib/content.js';
 import { MEAL_GUIDE, AVOID } from '../lib/data.js';
 import { today, uid, fmtMin } from '../lib/utils.js';
 import FoodLog from './FoodLog.jsx';
+import WeekPlan from './WeekPlan.jsx';
 import { Planner, Grocery, Recipes } from './Prep.jsx';
 
 export default function Meals({ route, go }) {
+  const { S } = useStore();
   const sub = route.sub || 'log';
   return (
     <>
       <Seg value={sub} onChange={(k) => go('meals', k === 'log' ? null : k)} items={[
-        ['log', 'Log', 'tools-kitchen-2'], ['prep', 'Meal prep', 'calendar-week'], ['grocery', 'Grocery', 'shopping-cart'],
+        ['log', 'Log', 'tools-kitchen-2'], ['prep', 'Meal plan', 'calendar-week'], ['grocery', 'Grocery', 'shopping-cart'],
         ['recipes', 'Recipes', 'chef-hat'], ['guide', 'Guide', 'book']]} />
-      {sub === 'log' && <FoodLog />}
-      {sub === 'prep' && <Planner go={go} />}
+      {sub === 'log' && <FoodLog go={go} />}
+      {sub === 'prep' && <><WeekPlan go={go} /><details className="mt16" open={Object.values(S.mealPlan).some((d) => Object.keys(d || {}).length)}><summary className="link">Plan by hand with my own recipes</summary><div className="mt12"><Planner go={go} /></div></details></>}
       {sub === 'grocery' && <Grocery />}
       {sub === 'recipes' && <Recipes go={go} />}
       {sub === 'guide' && <Guide />}

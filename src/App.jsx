@@ -23,7 +23,7 @@ const NAV = [
 ];
 const SIDE_EXTRA = [
   ['train:videos', 'Video workouts', 'brand-youtube'],
-  ['meals:prep', 'Meal prep', 'calendar-week'],
+  ['meals:prep', 'Meal plan', 'calendar-week'],
   ['meals:grocery', 'Grocery lists', 'shopping-cart'],
   ['meals:guide', 'Biblio guide', 'book'],
   ['progress:goals', 'Goals', 'target-arrow'],
