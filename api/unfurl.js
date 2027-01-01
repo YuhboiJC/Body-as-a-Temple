@@ -1,4 +1,6 @@
 // Fetches a workout web page and returns its title, image, and any YouTube videos it embeds.
+import { getPage } from '../server/safe-fetch.js';
+
 const PRIVATE = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[?::1\]?|.*\.internal$|.*\.local$)/i;
 
 export default async function handler(req, res) {
@@ -6,12 +8,7 @@ export default async function handler(req, res) {
   try { url = new URL(String(req.query.url || '')); } catch { return res.status(400).json({ error: 'bad url' }); }
   if (!/^https?:$/.test(url.protocol) || PRIVATE.test(url.hostname)) return res.status(400).json({ error: 'bad url' });
   try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 8000);
-    const r = await fetch(url, { signal: ctrl.signal, redirect: 'follow', headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; BodyAsTempleBot/1.0)', Accept: 'text/html' } });
-    clearTimeout(t);
-    const html = (await r.text()).slice(0, 1_500_000);
+    const html = await getPage(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BodyAsTempleBot/1.0)', Accept: 'text/html' } });
     const meta = (p) => html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${p}["'][^>]+content=["']([^"']*)`, 'i'))?.[1]
       || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${p}["']`, 'i'))?.[1];
     const title = meta('og:title') || html.match(/<title[^>]*>([^<]*)/i)?.[1] || url.hostname;

@@ -31,7 +31,7 @@ export async function enablePush() {
   if (perm !== 'granted') throw new Error('Notifications are blocked. Allow them in your browser or phone settings.');
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(VAPID_PUBLIC_KEY) });
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToUint8(supabase.home ? await supabase.vapidKey() : VAPID_PUBLIC_KEY) });
   const j = sub.toJSON();
   const { error } = await supabase.rpc('register_push', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
   if (error) throw error;

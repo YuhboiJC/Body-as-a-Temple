@@ -81,6 +81,7 @@ export function StoreProvider({ children }) {
   const [toastMsg, setToastMsg] = useState(null);
   const pulled = useRef(false);
   const pulling = useRef(false);
+  const loaded = useRef(false);
   const [ready, setReady] = useState(false); // true once account data (if any) is loaded
   const [retry, setRetry] = useState(0);
   const timer = useRef(null);
@@ -117,7 +118,8 @@ export function StoreProvider({ children }) {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthReady(true); if (!data.session) setReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((event, sess) => {
       setSession(sess);
-      if (event === 'SIGNED_OUT') { pulled.current = false; setReady(true); setS(DEFAULT_STATE()); }
+      if (event === 'EXPIRED') { pulled.current = false; setSyncState('local'); }
+      if (event === 'SIGNED_OUT') { pulled.current = false; loaded.current = false; setReady(true); setS(DEFAULT_STATE()); }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -127,7 +129,7 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     if (!session?.user || pulled.current || pulling.current) return;
     pulling.current = true;
-    setReady(false);
+    if (!loaded.current) setReady(false);
     (async () => {
       const id = session.user.id;
       setSyncState('syncing');
@@ -137,7 +139,7 @@ export function StoreProvider({ children }) {
       const remote = data?.data;
       let local = sRef.current;
       if (local.ownerId && local.ownerId !== id) local = DEFAULT_STATE();
-      pulled.current = true;
+      pulled.current = true; loaded.current = true;
       if (!remote) { local = { ...local, ownerId: id }; setS(local); await push(local, id); }
       else if (!local.updatedAt) setS(migrate(remote));
       else if (!local.ownerId) { const m = { ...mergeStates(remote, local), ownerId: id }; setS(m); await push(m, id); }
@@ -159,6 +161,20 @@ export function StoreProvider({ children }) {
     timer.current = setTimeout(() => { setSyncState('syncing'); push(S, session.user.id); }, 1200);
     return () => clearTimeout(timer.current);
   }, [S, session]);
+
+  // Keep trying after a failed save, for example while the server is unreachable.
+  useEffect(() => {
+    if (syncState !== 'error' || !session?.user || !pulled.current) return;
+    const t = setInterval(() => push(sRef.current, session.user.id), 20000);
+    return () => clearInterval(t);
+  }, [syncState, session]);
+
+  // Coming back to the app: load again first, so older data here can't replace what another device saved.
+  useEffect(() => {
+    const h = () => { if (document.visibilityState === 'visible' && session?.user && pulled.current) { clearTimeout(timer.current); pulled.current = false; setRetry((n) => n + 1); } };
+    document.addEventListener('visibilitychange', h);
+    return () => document.removeEventListener('visibilitychange', h);
+  }, [session]);
 
   // Push when the tab is hidden so the notification scheduler sees fresh data.
   useEffect(() => {
